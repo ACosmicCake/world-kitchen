@@ -196,7 +196,7 @@ function buildPlan(costW = 0, opts = {}) {
   const DI = {}, di = (d) => DI[d.date] || (DI[d.date] = dayInfo(d.wd, { date: d.date }));
   const days = Array.from({ length: PLAN_DAYS }, (_, o) => {
     const date = shift(now.date, o), wd = wdOf(date), s = G.schedule[wd];
-    return { o, date, wd, s, locked: !!opts.extend && isPlanned(date), items: [] };
+    return { o, date, wd, s, locked: !!opts.extend && isPlanned(date), before: state.days[date]?.before || 0, items: [] };
   });
   // ── keep
   const old = new Map(days.map((d) => [d.date, o_items(d)]));
@@ -210,6 +210,7 @@ function buildPlan(costW = 0, opts = {}) {
     if (x.recipe && x.from && !cooksKept.has(x.from) && alive(findItem(x.from)?.it || { done: true })) return false;   // its cook is being re-planned
     if (x.mine) return !x.open;
     if (x.recipe && cooksKept.has(x.from)) return true;
+    if (d.o === 0 && x.time < now.min && !state.days[d.date]) { d.before = (d.before || 0) + (x.kcal || 0); return false; }   // first day: what's already behind you isn't on the plan
     return d.o === 0 && x.time < now.min && !(x.open && x.recipe == null && !x.est);
   }).map((x) => ({ ...x }));
   const has = (d, kind, f = () => true) => d.items.some((x) => x.kind === kind && f(x));
@@ -345,7 +346,7 @@ function buildPlan(costW = 0, opts = {}) {
       if (id === "oats") { const p = days[d.o - 1], t = Math.min(di(p).bed - 40, 21 * 60 + 30); if (!p.items.some((x) => x.oats)) p.items.push({ id: uid(), kind: "prep", oats: true, time: p.o === 0 ? Math.max(t, now.min + 5) : t, label: "Make overnight oats for tomorrow (2 min)" }); }
     }
     if (train && !train.done && M.pre != null && later(d, M.pre) && !has(d, "snack", (x) => x.addon === "banana")) add(M.pre, "snack", { ...snackItem("banana"), note: "before training" });
-    let total = d.items.filter((x) => !x.skipped).reduce((a, x) => a + (x.kcal || 0), 0), n = d.items.filter((x) => x.kind === "snack").length;
+    let total = d.items.filter((x) => !x.skipped).reduce((a, x) => a + (x.kcal || 0), d.before || 0), n = d.items.filter((x) => x.kind === "snack").length;
     const cap = 4, take = (id, t, note) => { const x = snackItem(id); add(t, "snack", { ...x, note }); total += x.kcal; n++; };
     if (train && later(d, train.end + 15) && d.target - total >= 150 && n < cap) {
       const gap = d.target - total, gaining = +G.profile.goal > 0 || +G.profile.custom > 0;
@@ -389,7 +390,7 @@ function makePlan(opts = {}) {
 }
 const planSig = () => { const G = goals(), w = W(); return JSON.stringify([G.profile, G.schedule, cmt(), G.prefs, w.equip, w.level, w.wgoal, w.sessionMin, w.limits, w.cardio, household()]); };
 function commitPlan(R) {
-  for (const d of R.days) state.days[d.date] = { water: waterOf(d.date), planned: true, items: d.items };
+  for (const d of R.days) state.days[d.date] = { water: waterOf(d.date), planned: true, items: d.items, ...(d.before ? { before: d.before } : {}) };
   state.planInfo = { made: ymd(new Date()), notes: R.notes, why: R.why || null, cost: R.cost, sig: planSig() };
   goals().setupDone = true; save();
 }
