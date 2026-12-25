@@ -17,26 +17,22 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">🌏 <span>World Kitchen</span></div>
+    <a class="brand" href="#today">World Kitchen</a>
     <nav id="tabs" aria-label="Main"></nav>
-    <div class="appstatus">
-      <span id="net" class="chip" title="Connection status"></span>
-      <button id="install" class="btn sm primary hidden">⬇ Install app</button>
-    </div>
+    <span id="net" class="chip hidden">Offline, all good</span>
+    <button id="update" class="btn sm primary hidden">Update ready</button>
+    <a id="you-btn" href="#you" aria-label="You"></a>
   </header>
+  <div id="resume" class="resume hidden"></div>
+  <main id="view"></main>
 
-  <main>
-    <nav id="subnav" class="subnavbar hidden" aria-label="Section"></nav>
-    <div id="view"></div>
-  </main>
-
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Details">
     <div class="modal-backdrop" data-close></div>
-    <div class="modal-card" id="modal-card"></div>
+    <div class="modal-card" id="modal-card" tabindex="-1"></div>
   </div>
-
   <div id="cookmode" class="cookmode hidden"></div>
   <div id="timers" class="timers"></div>
+  <div id="toast" class="toast" role="status"></div>
 
   <script src="data/sources.js"></script>
   <script src="data/recipes.js"></script>
@@ -46,6 +42,12 @@
   <script src="data/prices.js"></script>
   <script src="data/workouts.js"></script>
   <script src="data/workouts-extra.js"></script>
-  <script src="app.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/food.js"></script>
+  <script src="js/training.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/screens.js"></script>
 </body>
 </html>
